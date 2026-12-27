@@ -52,7 +52,7 @@ function toggle(s){
  save();tip.hidden=true;sidebar();list();pins();
 }
 function select(s,center){
- tip.hidden=true;active=s;if(center){zoom=Math.max(zoom,2);x=s[0];y=s[1];draw()}else pins();
+ tip.hidden=true;active=s;if(center){zoom=Math.max(zoom,5);x=s[0];y=s[1];draw()}else pins();
  list();$('list').scrollTop=0;
 }
 function list(){
@@ -66,7 +66,7 @@ function list(){
  }else el.insertAdjacentHTML('beforeend','<b>이 지역을 모두 수집했습니다.</b>');
  const details=document.createElement('details');details.innerHTML='<summary>수집 완료 '+n+'개</summary>';
  area.s.forEach((s,i)=>{
- if(s===active)return;
+ if(s===active&&!has(s))return;
  const line=document.createElement('div');line.className='seed';(has(s)?details:el).append(line);
  button(line,'⌖　모코코 #'+(i+1),()=>{if(has(s))only=false;select(s,true)},'item');
  button(line,has(s)?'☑':'☐',()=>toggle(s),'check').ariaLabel=(i+1)+'번 수집 상태 변경';
@@ -133,7 +133,7 @@ $('stats').onclick=()=>{
  }dialog.showModal()
 };
 $('settings').onclick=()=>{
- panel.innerHTML='<h2>저장 및 백업</h2><p>이 브라우저에 자동 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><button class="primary" id="export">수집 기록 내려받기</button><h4>백업 불러오기 · 기존 기록에 합치기</h4><input id="import" type="file" accept=".json"><p>번호를 누르면 상세 정보가 열립니다. 겹친 번호는 휠이나 ＋로 확대하세요. 주황색 표시는 통로와 상호작용 위치입니다. 주변 통로 안내는 거리 기준으로 표시됩니다.</p><p class="dim">구버전 지도 187개 지역 수록 · 페이튼 이후 대륙 등 미포함. 일부 위치와 조건은 현재 게임과 다를 수 있습니다.</p><a href="NOTICE.md">출처 · LostArkMap / MIT</a>';
+ panel.innerHTML='<h2>저장 및 백업</h2><p>이 브라우저에 자동 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><button class="primary" id="export">수집 기록 내려받기</button><h4>백업 불러오기 · 기존 기록에 합치기</h4><input id="import" type="file" accept=".json"><p>번호를 누르면 상세 정보가 열립니다. 겹친 번호는 휠이나 ＋로 확대하세요. 주황색 표시는 통로와 상호작용 위치입니다. 주변 통로 안내는 거리 기준으로 표시됩니다.</p><p class="dim">구버전 지도 177개 지역 수록 · 페이튼 이후 대륙 등 미포함. 일부 위치와 조건은 현재 게임과 다를 수 있습니다.</p><a href="NOTICE.md">출처 · LostArkMap / MIT</a>';
  $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify([...done])],{type:'application/json'}));a.download='mokoko.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
  $('import').onchange=async e=>{try{const entries=JSON.parse(await e.target.files[0].text());if(!Array.isArray(entries)||!entries.every(v=>ids.has(v)))throw Error();entries.forEach(v=>done.add(v));save();choose(area);dialog.close()}catch{alert('백업 파일을 확인하세요.')}};
  dialog.showModal()
