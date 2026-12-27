@@ -134,6 +134,23 @@ for(const line of `파푸니카
 atlas.splice(atlas.indexOf(sea),1);atlas.push(sea);
 for(const g of atlas)g.regions.sort((a,b)=>Number(a.d)-Number(b.d)||(g===sea?a.n.localeCompare(b.n,'ko'):0));
 const advice={
+'라사모아':{
+
+4:'가도 남서쪽 정자 근처 계단을 올라 발코니를 따라 건물 뒤로 이동하세요.',
+5:'마르티노 항구의 짐꾼 곁에서 철수 신호를 기다린 뒤 3분 안에 화분 옆 다리로 배에 오르세요.',
+8:'대도서관에서 원형 책상 동쪽 → 남쪽 난간 → 동쪽 계단 순으로 쪽지를 읽으세요. 버프는 약 5분입니다.',
+11:'전야 퀘스트로 얻는 교리심판관 칭호를 장착하고 셀렌치나 상점가 서쪽 계단 아래에서 랜턴을 드세요.',
+13:'다미아노 상업지 북쪽 아우렐리오에게 지하층 활성화 키를 1,000실링에 구입하고 가도 북동쪽 석상 건물을 작동하세요.',
+14:'마르티노 항구 모험가 길드의 긴 탁자에서 남자가 다가올 때까지 대기하세요. 고기를 먹고 10초 안에 놀자에요 이모티콘을 사용하세요.'
+},
+'바체레노':{
+2:'성채 남서쪽 울타리에서 첫 쪽지를 읽고 구릉지의 붉은 기운을 따라 5분 안에 쪽지 3장을 순서대로 확인하세요.',
+3:'생존자들의 갈림길 서쪽 폭포 옆 절벽에서 이동한 뒤 등불 남쪽 절벽에서 한 번 더 이동하세요.',
+8:'노인의 푸념 버프 4개가 필요합니다. 생존자들의 갈림길 남서쪽 폐가와 델르마 평원의 기도 지점을 확인하세요.',
+9:'성채 스퀘어홀 위 첼소에게 비석을 1,000실링에 구매하고 델르마 평원 북쪽 돌무더기에서 기도하세요.',
+11:'탑 근처 깃발에서 남쪽 절벽으로 가서 향긋한 서풍을 받은 뒤 1분 안에 사다리를 타세요.',
+12:'탑 남쪽 마른 나무 옆 절벽에서 향긋한 동풍을 받고 1분 안에 사다리를 타세요.'
+},
 '죽음의 협곡':['남쪽 통로 끝을 살펴보세요.','점프로 남서쪽 구역에 진입하세요.','섬 입구로 돌아오는 점프 직전입니다.','점프 후 동쪽 바위를 부수면 안쪽에 2개가 있습니다.','동쪽 바위 뒤 비밀 공간의 두 번째 씨앗입니다.'],
 '너울 섬':['','서쪽 절벽을 내려간 뒤 얼음 지대 북단에서 점프하세요.','북쪽 덩굴을 공격한 뒤 전망 지점 왼쪽을 확인하세요.'],
 '생명의 숲':['폭포를 따라 내려가 이끼 낀 바위를 찾으세요.','북서쪽 절벽에서 건너뛴 뒤 나무 아래를 확인하세요.','북쪽 숲 안의 뿌리 동굴 오른편입니다.'],
@@ -146,7 +163,7 @@ const advice={
 '비탄의 섬':['탄식의 정원은 던전 목록에서 별도로 체크합니다.']
 };
 const prep={
-'라사모아':'일부 씨앗은 모험가 길드 음식과 놀자에요 이모티콘, 또는 빛의 성찰자 칭호가 필요합니다.',
+'라사모아':'일부 씨앗은 모험가 길드 음식과 놀자에요 이모티콘, 또는 무결한 발걸음 업적으로 얻는 빛의 성찰자 칭호가 필요합니다.',
 '블랙킵':'원정대 퀘스트 ‘피는 피로 씻는 법’을 먼저 완료하세요.',
 '카다룸 제도':'6개 중 2개는 만남의 시장 ‘향기가 솔솔’ 또는 네리아 주점 ‘만치도치’ 버프가 필요합니다.',
 '버려진 섬 베렌타':'열쇠를 조사하면 5분간 버프가 유지됩니다. 동굴 진입 전 남동쪽 선인장 뒤를 확인하세요.',
@@ -161,9 +178,10 @@ const prep={
 function newHint(s){
  const n=area.n,base=n.split(' · ')[0],i=area.s.indexOf(s);
  const nearby=area.s.filter(v=>Math.hypot(v[0]-s[0],v[1]-s[1])<18).length;
- const condition=prep[base]||prep[area.g.n];
+ const detail=Array.isArray(advice[n])?advice[n][i]:advice[n]?.[i+1];
+ const condition=detail&&n==='라사모아'?'':prep[base]||prep[area.g.n];
  const pos=(s[1]<area.b[3]*.35?'북':s[1]>area.b[3]*.65?'남':'')+(s[0]<350?'서':s[0]>650?'동':'');
- return [advice[n]?.[i]||s[3]||((pos?pos+'쪽':'중앙')+' · '+(n.split(' · ')[1]||base)),nearby>1?'근처에 '+nearby+'개가 모여 있습니다. 목록에서 따로 체크하세요.':'',condition?'지역 참고 · '+condition:''].filter(Boolean).join(' ');
+ return [detail||s[3]||((pos?pos+'쪽':'중앙')+' · '+(n.split(' · ')[1]||base)),nearby>1?'근처에 '+nearby+'개가 모여 있습니다. 목록에서 따로 체크하세요.':'',condition?'지역 참고 · '+condition:''].filter(Boolean).join(' ');
 }
 
 document.querySelector('footer').innerHTML='한국 서버 · 2026.12.27<br>모코코 씨앗 1,552개<br><a target="_blank" rel="noopener" href="https://loaguard.com/collectibles/map/">로아가드 ↗</a> · <a target="_blank" rel="noopener" href="https://lostark.inven.co.kr/dataninfo/world/">인벤 ↗</a> · <a target="_blank" rel="noopener" href="https://github.com/tkosminov/LostArkMap">LostArkMap ↗</a>';
@@ -219,7 +237,7 @@ function toggle(s){
  save();tip.hidden=true;sidebar();list();pins();
 }
 function select(s,center){
- tip.hidden=true;active=s;if(center){zoom=Math.max(zoom,5);x=s[0];y=s[1];draw()}else pins();
+ tip.hidden=true;active=s;if(center){const nearest=Math.min(...area.s.filter(v=>v!==s).map(v=>Math.hypot(s[0]-v[0],s[1]-v[1])));zoom=Math.min(32,Math.max(zoom,5,32*zoom/(scale*(nearest||1))));x=s[0];y=s[1];draw()}else pins();
  list();$('list').scrollTop=0;
 }
 function list(){
@@ -295,7 +313,7 @@ function pins(){
  tip.style.left=clamp(left-tip.offsetWidth/2,4,map.clientWidth-tip.offsetWidth-4)+'px';
  tip.style.top=(top>tip.offsetHeight+22?top-tip.offsetHeight-18:Math.min(top+20,map.clientHeight-tip.offsetHeight-4))+'px';
  }
- const btn=button(parent,route?'':has(s)?'✓':i+1,()=>route?show():select(s,false),route?'path':(has(s)?'done ':'')+(active===s?'chosen':''));
+ const btn=button(parent,route?'':has(s)?'✓':i+1,()=>route?show():select(s,area.s.some(v=>v!==s&&Math.hypot(v[0]-s[0],v[1]-s[1])*scale<24)),route?'path':(has(s)?'done ':'')+(active===s?'chosen':''));
  btn.ariaLabel=title+' '+hint(s);btn.style.left=left+'px';btn.style.top=top+'px';
  btn.onmouseenter=btn.onfocus=show;btn.onmouseleave=btn.onblur=()=>tip.hidden=true;
  };
